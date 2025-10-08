@@ -114,17 +114,28 @@
   </div>
 
   <script>
-    // Jam real-time sesuai zona waktu pengguna
-    function updateTime() {
-      const now = new Date();
-      const options = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
-      const formatted = now.toLocaleTimeString('id-ID', options);
-      document.querySelectorAll('[id^="time-"]').forEach(el => {
-        el.textContent = `🕒 ${formatted} WIB`;
-      });
+  // Data waktu dan zona dikirim dari backend
+  const cityTimes = @json($weatherData);
+
+  function updateTime() {
+    for (const [city, data] of Object.entries(cityTimes)) {
+      // Buat tanggal di zona waktu berbeda
+      const now = new Date().toLocaleString("en-US", { timeZone: data.zone === "WIB" ? "Asia/Jakarta" : data.zone === "WITA" ? "Asia/Makassar" : "Asia/Jayapura" });
+      const localTime = new Date(now);
+
+      const hours = localTime.getHours().toString().padStart(2, '0');
+      const minutes = localTime.getMinutes().toString().padStart(2, '0');
+      const seconds = localTime.getSeconds().toString().padStart(2, '0');
+
+      const timeElement = document.getElementById(`time-${city.replace(/\s+/g, '-').toLowerCase()}`);
+      if (timeElement) {
+        timeElement.textContent = `🕒 ${hours}:${minutes}:${seconds} ${data.zone}`;
+      }
     }
-    setInterval(updateTime, 1000);
-    updateTime();
-  </script>
+  }
+
+  setInterval(updateTime, 1000);
+  updateTime();
+</script>
 </body>
 </html>
